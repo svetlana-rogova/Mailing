@@ -1,0 +1,83 @@
+from django.db import models
+
+class Recipient(models.Model):
+    email = models.CharField(unique=True, verbose_name='email')
+    first_name = models.CharField(max_length=100, verbose_name='Имя')
+    last_name = models.CharField(max_length=100, verbose_name='фамилия')
+    middle_name = models.CharField(max_length=100, blank=True, verbose_name='отчество')
+    comment = models.TextField(verbose_name='комментарий')
+
+    def __str__(self):
+        return f'{self.last_name} {self.first_name} {self.middle_name}'
+
+    class Meta:
+        verbose_name = 'получатель'
+        verbose_name_plural = 'получатели'
+
+
+class Message(models.Model):
+    subject = models.CharField(max_length=200, verbose_name='тема')
+    body = models.TextField(verbose_name='тело письма')
+
+    def __str__(self):
+        return f'{self.subject}'
+
+    class Meta:
+        verbose_name = 'письмо'
+        verbose_name_plural = 'письма'
+
+
+class Dispatch(models.Model):
+    CREATED = 'created'
+    STARTED = 'started'
+    FINISHED = 'finished'
+
+    status_choices = [
+        (CREATED, 'создана'),
+        (STARTED, 'запущена'),
+        (FINISHED, 'завершена')
+        ]
+    first_sending = models.DateTimeField(verbose_name='дата и время первой отправки')
+    last_sending = models.DateTimeField(verbose_name='дата и время окончания отправки')
+    status = models.CharField(
+        max_length=10,
+        choices=status_choices,
+        default=CREATED,
+        verbose_name='статус'
+    )
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, verbose_name='сообщение')
+    recipients = models.ManyToManyField(Recipient)
+
+    def __str__(self):
+        return f'{self.message} статус отправки: {self.get_status_display()}'
+
+    class Meta:
+        verbose_name = 'рассылка'
+        verbose_name_plural = 'рассылки'
+
+
+
+
+class MailingAttempt(models.Model):
+    SUCCESSFUL = 'successful'
+    NOT_SUCCESSFUL = 'not_successful'
+    status_choices = [
+        (SUCCESSFUL, 'успешно'),
+        (NOT_SUCCESSFUL, 'не успешно'),
+    ]
+    status = models.CharField(
+        max_length=20,
+        choices=status_choices,
+        default=NOT_SUCCESSFUL,
+        verbose_name='статус'
+    )
+    time_attempt = models.DateTimeField(verbose_name='дата и время попытки')
+    mail_service_report = models.TextField(verbose_name='отчет почтового сервиса')
+    mailing = models.ForeignKey(Dispatch, on_delete=models.CASCADE, verbose_name='рассылка')
+
+    def __str__(self):
+        return f'Рассылка прошла {self.get_status_display()} дата и время попытки: {self.time_attempt}, ответ почтового сервиса : {self.mail_service_report}'
+
+    class Meta:
+        verbose_name = 'попытка рассылки'
+        verbose_name_plural = 'попытки рассылки'
