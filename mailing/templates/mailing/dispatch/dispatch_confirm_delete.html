@@ -1,0 +1,16 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %} Удаление рассылки {% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h1>Удалить рассылку</h1>
+  <p>Вы действительно хотите удалить рассылку ?</p>
+  <form method="post">
+      {%csrf_token%}
+      <button type="submit" class="btn btn-danger">Удалить</button>
+      <a href="{% url 'mailing:dispatch_list' %}" class="btn btn-secondary"> Отмена </a>
+  </form>
+</div>
+
+{% endblock %}

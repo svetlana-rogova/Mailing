@@ -1,0 +1,10 @@
+<header>
+
+  <nav>
+      <a href="{% url 'home' %}" >Главная</a>
+      <a href="{% url 'mailing:recipient_list' %}" >Управление получателями</a>
+        <a href="{% url 'mailing:message_list' %}">Управление сообщениями</a>
+        <a href="{% url 'mailing:dispatch_list' %}">Управление рассылками</a>
+
+  </nav>
+</header>

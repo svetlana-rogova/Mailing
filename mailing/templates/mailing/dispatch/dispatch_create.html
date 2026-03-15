@@ -1,0 +1,15 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %} Добавление {% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h1>Добавление новой рассылки</h1>
+  <form method="post">
+      {%csrf_token%}
+      {{form.as_p}}
+      <button type="submit" class="btn btn-primary">Сохранить</button>
+      <a href="{% url 'mailing:dispatch_list' %}" class="btn btn-secondary"> Отмена </a>
+  </form>
+</div>
+{% endblock %}

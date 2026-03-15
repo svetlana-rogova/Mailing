@@ -1,0 +1,20 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %} Сообщения {% endblock %}
+
+{% block content %}
+
+<h1>Список писем</h1>
+<ul class="list-group">
+  {% for message in messages %}
+  <li class="list-group-item">
+    <a href="{% url 'mailing:message_detail' message.pk %}"> {{message.subject}}</a>
+    <a href="{% url 'mailing:message_update' message.pk %}" class="btn btn-secondary"> Редактировать </a>
+    <a href="{% url 'mailing:message_confirm_delete' message.pk %}" class="btn btn-danger"> Удалить </a>
+  </li>
+  {% endfor %}
+</ul>
+<a href="{% url 'mailing:message_create' %}" class="btn btn-primary"> Добавить сообщение </a>
+<p></p>
+
+{% endblock %}
