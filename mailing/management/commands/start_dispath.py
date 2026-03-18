@@ -1,7 +1,5 @@
 from django.core.management.base import BaseCommand
-from mailing.models import Dispatch, MailingAttempt
-from django.core.mail import send_mail
-from django.utils import timezone
+from mailing.models import Dispatch
 from services import send_dispatch
 
 class Command(BaseCommand):

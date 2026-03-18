@@ -5,9 +5,13 @@ from mailing.models import MailingAttempt
 
 def send_dispatch(dispatch):
     """Отправка рассылки."""
-    if dispatch.status == 'finished':
-        return
+    now = timezone.now()
 
+    # проверка интервала
+    if not (dispatch.first_sending <= now <= dispatch.last_sending):
+        raise ValueError('Рассылка сейчас недоступна: время не входит в допустимый интервал.')
+
+    # если всё ок — отправляем
     dispatch.status = 'started'
     dispatch.save()
 
@@ -27,19 +31,15 @@ def send_dispatch(dispatch):
                 mail_service_report='Отправлено успешно'
             )
 
-
         except Exception as e:
-
             MailingAttempt.objects.create(
                 mailing=dispatch,
                 status='not_successful',
                 time_attempt=timezone.now(),
                 mail_service_report=str(e),
-
             )
 
-
-
+    # считаем результаты
     success_count = dispatch.mailingattempt_set.filter(status='successful').count()
     fail_count = dispatch.mailingattempt_set.filter(status='not_successful').count()
 
@@ -51,3 +51,4 @@ def send_dispatch(dispatch):
         dispatch.status = 'failed'
 
     dispatch.save()
+
