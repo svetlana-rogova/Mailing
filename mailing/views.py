@@ -122,6 +122,11 @@ class DispatchDetailView(DetailView):
     template_name = 'mailing/dispatch/dispatch_detail.html'
     context_object_name = 'dispatch'
 
+    def get_object(self, queryset=None):
+        obj = super().get_object(queryset)
+        obj.update_status()
+        return obj
+
 
 class DispatchDeleteView(DeleteView):
     model = Dispatch

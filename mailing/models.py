@@ -1,3 +1,5 @@
+from django.utils import timezone
+from django.core.exceptions import ValidationError
 from django.db import models
 
 class Recipient(models.Model):
@@ -37,8 +39,8 @@ class Dispatch(models.Model):
         (STARTED, 'запущена'),
         (FINISHED, 'завершена')
         ]
-    first_sending = models.DateTimeField(verbose_name='дата и время первой отправки')
-    last_sending = models.DateTimeField(verbose_name='дата и время окончания отправки')
+    first_sending = models.DateTimeField(verbose_name='дата и время первой отправки', blank=False, null=False)
+    last_sending = models.DateTimeField(verbose_name='дата и время окончания отправки', blank=False, null=False)
     status = models.CharField(
         max_length=10,
         choices=status_choices,
@@ -48,8 +50,37 @@ class Dispatch(models.Model):
     message = models.ForeignKey(Message, on_delete=models.CASCADE, verbose_name='сообщение')
     recipients = models.ManyToManyField(Recipient)
 
+    def clean(self):
+        # Проверяем, что дата окончания больше даты начала
+        if self.last_sending <= self.first_sending:
+            raise ValidationError({
+                'last_sending': 'Дата окончания рассылки должна быть позже даты начала.'
+            })
+
+        # Проверяем, что дата начала не в прошлом
+        if self.first_sending < timezone.now():
+            raise ValidationError({
+                'first_sending': 'Дата начала рассылки не может быть в прошлом.'
+            })
+
+    def update_status(self):
+        """Обновляет статус рассылки в зависимости от текущего времени."""
+        now = timezone.now()
+        new_status = self.status
+
+        if now < self.first_sending:
+            new_status = self.CREATED
+        elif self.first_sending <= now < self.last_sending:
+            new_status = self.STARTED
+        else:
+            new_status = self.FINISHED
+
+        if self.status != new_status:
+            self.status = new_status
+            self.save(update_fields=['status'])
+
     def __str__(self):
-        return f'{self.message} статус отправки: {self.get_status_display()}'
+        return f'{self.message} статус отправки: {self.status}'
 
     class Meta:
         verbose_name = 'рассылка'
