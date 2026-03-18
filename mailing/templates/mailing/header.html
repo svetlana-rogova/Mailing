@@ -1,10 +1,20 @@
 <header>
 
   <nav>
-      <a href="{% url 'home' %}" >Главная</a>
-      <a href="{% url 'mailing:recipient_list' %}" >Управление получателями</a>
-        <a href="{% url 'mailing:message_list' %}">Управление сообщениями</a>
-        <a href="{% url 'mailing:dispatch_list' %}">Управление рассылками</a>
+      <a class="p-2 btn btn-outline-primary" href="{% url 'home' %}" >Главная</a>
+      <a class="p-2 btn btn-outline-primary" href="{% url 'mailing:recipient_list' %}" >Управление получателями</a>
+      <a class="p-2 btn btn-outline-primary" href="{% url 'mailing:message_list' %}">Управление сообщениями</a>
+      <a class="p-2 btn btn-outline-primary" href="{% url 'mailing:dispatch_list' %}">Управление рассылками</a>
+
+      {% if user.is_authenticated %}
+            <form method="post" action="{% url 'users:logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="p-2 btn btn-outline-primary">Выйти</button>
+            </form>
+        {% else %}
+        <a class="p-2 btn btn-outline-primary" href="{% url 'users:login' %}">Войти</a>
+        <a class="p-2 btn btn-outline-primary" href="{% url 'users:register' %}">Зарегистрироваться</a>
+        {% endif %}
 
   </nav>
 </header>
