@@ -4,20 +4,23 @@ from django.views import View
 from .models import Recipient, Message, Dispatch, MailingAttempt
 from django.urls import reverse_lazy
 from django.shortcuts import get_object_or_404, redirect
-
+from django.utils import timezone
 from services import send_dispatch
 from django.shortcuts import render
 
 
 
 class HomeView(TemplateView):
+    """Главная страница: выводит все рассылки, попытки отправки и ключевую статистику"""
     def get(self, request):
+        now = timezone.now()
+
         dispatches = Dispatch.objects.all()
         attempts = MailingAttempt.objects.all()
-        dispatch_count = Dispatch.objects.count()
-        active_dispatch_count = Dispatch.objects.filter(status='started').count()
+        dispatch_count = dispatches.count()
+        # активные рассылки по времени
+        active_dispatch_count = dispatches.filter(first_sending__lte=now, last_sending__gte=now).count()
         unique_users_count = Recipient.objects.count()
-
 
         context = {
             'dispatches': dispatches,
