@@ -51,4 +51,3 @@ def send_dispatch(dispatch):
         dispatch.status = 'failed'
 
     dispatch.save()
-

@@ -51,6 +51,19 @@
     <button type="button" class="btn btn-info">
       Количество уникальных пользователей <span class="badge text-bg-light"> {{unique_users_count}} </span>
     </button>
+     {% if user.is_authenticated %}
+        <button type="button" class="btn btn-info">
+            Количество успешных попыток рассылки <span class="badge text-bg-light"> {{mailing_attempt_successful}} </span>
+        </button>
+
+        <button type="button" class="btn btn-info">
+            Количество не успешных попыток рассылки <span class="badge text-bg-light"> {{mailing_attempt_not_successful}} </span>
+        </button>
+
+        <button type="button" class="btn btn-info">
+            Количество отправленных сообщений <span class="badge text-bg-light"> {{message_count}} </span>
+        </button>
+    {% endif %}
 </div>
 
 <div class="mt-5">

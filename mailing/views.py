@@ -1,11 +1,13 @@
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic import ListView, DetailView, TemplateView
 from django.views import View
+
+from services import send_dispatch
 from .models import Recipient, Message, Dispatch, MailingAttempt
 from django.urls import reverse_lazy
 from django.shortcuts import get_object_or_404, redirect
 from django.utils import timezone
-from services import send_dispatch
+
 from django.shortcuts import render
 
 
@@ -16,11 +18,22 @@ class HomeView(TemplateView):
         now = timezone.now()
 
         dispatches = Dispatch.objects.all()
+        for dispatch in dispatches:
+            dispatch.update_status()
         attempts = MailingAttempt.objects.all()
         dispatch_count = dispatches.count()
         # активные рассылки по времени
         active_dispatch_count = dispatches.filter(first_sending__lte=now, last_sending__gte=now).count()
         unique_users_count = Recipient.objects.count()
+        if request.user.is_authenticated:
+            mailing_attempt_successful = MailingAttempt.objects.filter(status='successful', mailing__user=request.user).count()
+            mailing_attempt_not_successful = MailingAttempt.objects.filter(status='not_successful', mailing__user=request.user).count()
+            message_count = Dispatch.objects.filter(
+    user=request.user).count()
+        else:
+            mailing_attempt_successful = 0
+            mailing_attempt_not_successful = 0
+            message_count = 0
 
         context = {
             'dispatches': dispatches,
@@ -28,6 +41,9 @@ class HomeView(TemplateView):
             'dispatch_count': dispatch_count,
             'active_dispatch_count': active_dispatch_count,
             'unique_users_count': unique_users_count,
+            'mailing_attempt_successful': mailing_attempt_successful,
+            'mailing_attempt_not_successful': mailing_attempt_not_successful,
+            'message_count': message_count
         }
         return render(request, 'mailing/home.html', context)
 
