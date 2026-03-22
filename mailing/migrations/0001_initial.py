@@ -18,7 +18,9 @@ class Migration(migrations.Migration):
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
                 ('first_sending', models.DateTimeField(verbose_name='дата и время первой отправки')),
                 ('last_sending', models.DateTimeField(verbose_name='дата и время окончания отправки')),
-                ('status', models.CharField(choices=[('created', 'создана'), ('started', 'запущена'), ('finished', 'завершена')], default='created', max_length=10, verbose_name='статус')),
+                ('status', models.CharField(choices=[('created', 'создана'), ('started', 'запущена'), ('finished',
+                                                                                                       'завершена')],
+                                            default='created', max_length=10, verbose_name='статус')),
             ],
             options={
                 'verbose_name': 'рассылка',
@@ -56,10 +58,12 @@ class Migration(migrations.Migration):
             name='MailingAttempt',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('status', models.CharField(choices=[('successful', 'успешно'), ('not_successful', 'не успешно')], default='not_successful', max_length=20, verbose_name='статус')),
+                ('status', models.CharField(choices=[('successful', 'успешно'), ('not_successful', 'не успешно')],
+                                            default='not_successful', max_length=20, verbose_name='статус')),
                 ('time_attempt', models.DateTimeField(verbose_name='дата и время попытки')),
                 ('mail_service_report', models.TextField(verbose_name='отчет почтового сервиса')),
-                ('mailing', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='mailing.dispatch', verbose_name='рассылка')),
+                ('mailing', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='mailing.dispatch',
+                                              verbose_name='рассылка')),
             ],
             options={
                 'verbose_name': 'попытка рассылки',
@@ -69,7 +73,8 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='dispatch',
             name='message',
-            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='mailing.message', verbose_name='сообщение'),
+            field=models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='mailing.message',
+                                    verbose_name='сообщение'),
         ),
         migrations.AddField(
             model_name='dispatch',

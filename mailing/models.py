@@ -1,6 +1,8 @@
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.db import models
+from users.models import CustomUser
+
 
 class Recipient(models.Model):
     email = models.CharField(unique=True, verbose_name='email')
@@ -8,6 +10,7 @@ class Recipient(models.Model):
     last_name = models.CharField(max_length=100, verbose_name='фамилия')
     middle_name = models.CharField(max_length=100, blank=True, verbose_name='отчество')
     comment = models.TextField(verbose_name='комментарий')
+    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='recipient', null=True, blank=True)
 
     def __str__(self):
         return f'{self.last_name} {self.first_name} {self.middle_name}'
@@ -15,11 +18,15 @@ class Recipient(models.Model):
     class Meta:
         verbose_name = 'получатель'
         verbose_name_plural = 'получатели'
+        permissions = [
+            ("can_view_all_recipients", "Менеджер может просматривать всех получателей"),
+        ]
 
 
 class Message(models.Model):
     subject = models.CharField(max_length=200, verbose_name='тема')
     body = models.TextField(verbose_name='тело письма')
+    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='message', null=True, blank=True)
 
     def __str__(self):
         return f'{self.subject}'
@@ -27,6 +34,9 @@ class Message(models.Model):
     class Meta:
         verbose_name = 'письмо'
         verbose_name_plural = 'письма'
+        permissions = [
+            ("can_view_all_messages", "Менеджер может просматривать все сообщения"),
+        ]
 
 
 class Dispatch(models.Model):
@@ -49,6 +59,7 @@ class Dispatch(models.Model):
     )
     message = models.ForeignKey(Message, on_delete=models.CASCADE, verbose_name='сообщение')
     recipients = models.ManyToManyField(Recipient)
+    owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='dispatch', null=True, blank=True)
 
     def clean(self):
         # Проверяем, что дата окончания больше даты начала
@@ -85,8 +96,10 @@ class Dispatch(models.Model):
     class Meta:
         verbose_name = 'рассылка'
         verbose_name_plural = 'рассылки'
-
-
+        permissions = [
+            ("can_view_all_mailings", "Менеджер может просматривать все рассылки"),
+            ("can_disable_mailings", "Менеджер может отключать рассылки"),
+        ]
 
 
 class MailingAttempt(models.Model):
@@ -107,7 +120,8 @@ class MailingAttempt(models.Model):
     mailing = models.ForeignKey(Dispatch, on_delete=models.CASCADE, verbose_name='рассылка')
 
     def __str__(self):
-        return f'Рассылка прошла {self.get_status_display()} дата и время попытки: {self.time_attempt}, ответ почтового сервиса : {self.mail_service_report}'
+        return (f'Рассылка прошла {self.get_status_display()} дата и время попытки: {self.time_attempt},'
+                f'ответ почтового сервиса : {self.mail_service_report}')
 
     class Meta:
         verbose_name = 'попытка рассылки'
