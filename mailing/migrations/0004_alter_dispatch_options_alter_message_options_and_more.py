@@ -12,14 +12,18 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterModelOptions(
             name='dispatch',
-            options={'permissions': [('can_view_all_mailings', 'Менеджер может просматривать все рассылки'), ('can_disable_mailings', 'Менеджер может отключать рассылки')], 'verbose_name': 'рассылка', 'verbose_name_plural': 'рассылки'},
+            options={'permissions': [('can_view_all_mailings', 'Менеджер может просматривать все рассылки'),
+                                     ('can_disable_mailings', 'Менеджер может отключать рассылки')],
+                     'verbose_name': 'рассылка', 'verbose_name_plural': 'рассылки'},
         ),
         migrations.AlterModelOptions(
             name='message',
-            options={'permissions': [('can_view_all_messages', 'Менеджер может просматривать все сообщения')], 'verbose_name': 'письмо', 'verbose_name_plural': 'письма'},
+            options={'permissions': [('can_view_all_messages', 'Менеджер может просматривать все сообщения')],
+                     'verbose_name': 'письмо', 'verbose_name_plural': 'письма'},
         ),
         migrations.AlterModelOptions(
             name='recipient',
-            options={'permissions': [('can_view_all_recipients', 'Менеджер может просматривать всех получателей')], 'verbose_name': 'получатель', 'verbose_name_plural': 'получатели'},
+            options={'permissions': [('can_view_all_recipients', 'Менеджер может просматривать всех получателей')],
+                     'verbose_name': 'получатель', 'verbose_name_plural': 'получатели'},
         ),
     ]

@@ -15,11 +15,13 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AlterModelOptions(
             name='dispatch',
-            options={'permissions': [('can_see_dispatch', 'Can see dispatch')], 'verbose_name': 'рассылка', 'verbose_name_plural': 'рассылки'},
+            options={'permissions': [('can_see_dispatch', 'Can see dispatch')],
+                     'verbose_name': 'рассылка', 'verbose_name_plural': 'рассылки'},
         ),
         migrations.AlterModelOptions(
             name='recipient',
-            options={'permissions': [('can_see_recipient', 'Can see recipient')], 'verbose_name': 'получатель', 'verbose_name_plural': 'получатели'},
+            options={'permissions': [('can_see_recipient', 'Can see recipient')],
+                     'verbose_name': 'получатель', 'verbose_name_plural': 'получатели'},
         ),
         migrations.RemoveField(
             model_name='dispatch',
@@ -28,11 +30,13 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='dispatch',
             name='owner',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='dispatch', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE,
+                                    related_name='dispatch', to=settings.AUTH_USER_MODEL),
         ),
         migrations.AddField(
             model_name='recipient',
             name='owner',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE, related_name='recipient', to=settings.AUTH_USER_MODEL),
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.CASCADE,
+                                    related_name='recipient', to=settings.AUTH_USER_MODEL),
         ),
     ]

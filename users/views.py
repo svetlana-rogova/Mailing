@@ -30,7 +30,6 @@ class RegisterView(CreateView):
         send_mail(subject, massage, from_email, recipient_list)
 
 
-
 class UserProfileView(LoginRequiredMixin, DetailView):
     """Представление для отображения профиля текущего пользователя."""
     model = CustomUser

@@ -9,8 +9,8 @@ class MailingAttemptAdmin(admin.ModelAdmin):
 
 @admin.register(Recipient)
 class RecipientAdmin(admin.ModelAdmin):
-    list_display=('first_name', 'last_name', 'middle_name', 'comment')
-    list_filter=('last_name',)
+    list_display = ('first_name', 'last_name', 'middle_name', 'comment')
+    list_filter = ('last_name',)
 
 
 @admin.register(Message)
@@ -21,9 +21,3 @@ class MessageAdmin(admin.ModelAdmin):
 @admin.register(Dispatch)
 class DispatchAdmin(admin.ModelAdmin):
     list_display = ('first_sending', 'last_sending', 'status')
-
-
-
-
-
-

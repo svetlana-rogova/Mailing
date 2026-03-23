@@ -62,126 +62,148 @@ class HomeView(TemplateView):
         return render(request, self.template_name, context)
 
 
-class RecipientCreateView(CreateView):
+class RecipientCreateView(LoginRequiredMixin, CreateView):
+    """Представление для создания получателя """
     model = Recipient
     fields = ['first_name', 'last_name', 'middle_name', 'email', 'comment']
     template_name = 'mailing/recipients/recipient_create.html'
     success_url = reverse_lazy('mailing:recipient_list')
 
     def form_valid(self, form):
+        """Устанавливает текущего пользователя как владельца для получателя и сохраняет форму."""
         form.instance.owner = self.request.user
         return super().form_valid(form)
 
 
-class RecipientListView(ListView):
+class RecipientListView(LoginRequiredMixin, ListView):
+    """Представление для отображения списка получателей"""
     model = Recipient
     template_name = 'mailing/recipients/recipient_list.html'
     context_object_name = 'recipients'
 
     def get_queryset(self):
+        """Выводятся получатели если пользователь добавил получателя или имеет разрешение на просмотр"""
         qs = Recipient.objects.all()
         if self.request.user.has_perm('mailing.can_view_all_recipients'):
             return qs
         return qs.filter(dispatch__owner=self.request.user)
 
 
-class RecipientUpdateView(UpdateView):
+class RecipientUpdateView(LoginRequiredMixin, UpdateView):
+    """Представление для изменения пользователя"""
     model = Recipient
     fields = ['first_name', 'last_name', 'middle_name', 'email', 'comment']
     template_name = 'mailing/recipients/recipient_create.html'
     success_url = reverse_lazy('mailing:recipient_list')
 
     def test_func(self):
+        """Изменять пользователя может только тот, кто добавил его"""
         return self.get_object().owner == self.request.user
 
 
-class RecipientDetailView(DetailView):
+class RecipientDetailView(LoginRequiredMixin, DetailView):
+    """Представление для отображения информации и получателе"""
     model = Recipient
     template_name = 'mailing/recipients/recipient_detail.html'
     context_object_name = 'recipients'
 
 
-class RecipientDeleteView(DeleteView):
+class RecipientDeleteView(LoginRequiredMixin, DeleteView):
+    """Представление для удаления получателя"""
     model = Recipient
     template_name = 'mailing/recipients/recipient_confirm_delete.html'
     success_url = reverse_lazy('mailing:recipient_list')
 
     def test_func(self):
+        """Удалять получателя может только тот, кто добавил его"""
         return self.get_object().owner == self.request.user
 
 
-class MessageCreateView(CreateView):
+class MessageCreateView(LoginRequiredMixin, CreateView):
+    """Представление для создания сообщения"""
     model = Message
     fields = ['subject', 'body']
     template_name = 'mailing/messages/message_create.html'
     success_url = reverse_lazy('mailing:message_list')
 
     def form_valid(self, form):
+        """Устанавливает текущего пользователя как владельца сообщения и сохраняет форму."""
         form.instance.owner = self.request.user
         return super().form_valid(form)
 
 
-class MessageListView(ListView):
+class MessageListView(LoginRequiredMixin, ListView):
+    """Представление для отображения списка сообщений"""
     model = Message
     template_name = 'mailing/messages/message_list.html'
     context_object_name = 'messages'
 
     def get_queryset(self):
+        """Возвращает все сообщения при наличии разрешения, иначе только сообщения пользователя."""
         qs = Message.objects.all()
         if self.request.user.has_perm('mailing.can_view_all_messages'):
             return qs
         return qs.filter(dispatch__owner=self.request.user)
 
 
-class MessageUpdateView(UpdateView):
+class MessageUpdateView(LoginRequiredMixin, UpdateView):
+    """Представление для изменения сообщений"""
     model = Message
     fields = ['subject', 'body']
     template_name = 'mailing/messages/message_create.html'
     success_url = reverse_lazy('mailing:message_list')
 
 
-class MessageDetailView(DetailView):
+class MessageDetailView(LoginRequiredMixin, DetailView):
+    """Представление для отображения деталей сообщения"""
     model = Message
     template_name = 'mailing/messages/message_detail.html'
     context_object_name = 'messages'
 
 
-class MessageDeleteView(DeleteView):
+class MessageDeleteView(LoginRequiredMixin, DeleteView):
+    """Представление для удаления сообщения"""
     model = Message
     template_name = 'mailing/messages/message_confirm_delete.html'
     success_url = reverse_lazy('mailing:message_list')
 
 
-class DispatchCreateView(CreateView):
+class DispatchCreateView(LoginRequiredMixin, CreateView):
+    """Представление для добавления рассылки"""
     model = Dispatch
     fields = '__all__'
     template_name = 'mailing/dispatch/dispatch_create.html'
     success_url = reverse_lazy('mailing:dispatch_list')
 
     def form_valid(self, form):
+        """Устанавливает текущего пользователя как владельца рассылки и сохраняет форму."""
         form.instance.owner = self.request.user
         return super().form_valid(form)
 
 
-class DispatchListView(ListView):
+class DispatchListView(LoginRequiredMixin, ListView):
+    """Представление для отображения списка рассылок"""
     model = Dispatch
     template_name = 'mailing/dispatch/dispatch_list.html'
     context_object_name = 'dispatches'
 
     def get_queryset(self):
+        """Возвращает все рассылки при наличии разрешения, иначе только рассылки текущего пользователя."""
         qs = Dispatch.objects.prefetch_related('recipients', 'mailingattempt_set')
         if self.request.user.has_perm('mailing.can_view_all_mailings'):
-            return qs.all()  # менеджер видит все рассылки
+            return qs.all()
         return qs.filter(owner=self.request.user)
 
 
-class DispatchUpdateView(UpdateView):
+class DispatchUpdateView(LoginRequiredMixin, UpdateView):
+    """Представление для изменения рассылок"""
     model = Dispatch
     fields = '__all__'
     template_name = 'mailing/dispatch/dispatch_create.html'
     success_url = reverse_lazy('mailing:dispatch_list')
 
     def post(self, request, pk):
+        """Отключает рассылку при наличии соответствующего разрешения."""
         dispatch = get_object_or_404(Dispatch, pk=pk)
         if not request.user.has_perm('mailing.can_disable_mailings'):
             return HttpResponseForbidden("Нет права отключать рассылки")
@@ -190,42 +212,51 @@ class DispatchUpdateView(UpdateView):
         return redirect('mailing:dispatch_detail', pk=dispatch.pk)
 
     def test_func(self):
+        """Изменять рассылку может только тот, кто добавил ее"""
         return self.get_object().owner == self.request.user
 
 
-class DispatchDetailView(DetailView):
+class DispatchDetailView(LoginRequiredMixin, DetailView):
+    """Представление для отображения деталей рассылки"""
     model = Dispatch
     template_name = 'mailing/dispatch/dispatch_detail.html'
     context_object_name = 'dispatch'
 
     def get_object(self, queryset=None):
+        """Получает объект рассылки и обновляет её статус."""
         obj = super().get_object(queryset)
         obj.update_status()
         return obj
 
 
-class DispatchDeleteView(DeleteView):
+class DispatchDeleteView(LoginRequiredMixin, DeleteView):
+    """Представление для удаления рассылки"""
     model = Dispatch
     template_name = 'mailing/dispatch/dispatch_confirm_delete.html'
     success_url = reverse_lazy('mailing:dispatch_list')
 
     def get_queryset(self):
+        """Возвращает только рассылки текущего пользователя."""
         return Dispatch.objects.filter(owner=self.request.user)
 
 
 class SendDispatchView(View):
+    """Представление для ручного запуска рассылки."""
     def post(self, request, pk):
+        """Запускает отправку выбранной рассылки."""
         dispatch = get_object_or_404(Dispatch, pk=pk)
         send_dispatch(dispatch)
         return redirect('mailing:dispatch_detail', pk=dispatch.pk)
 
+
 class MailingAttemptListView(LoginRequiredMixin, ListView):
+    """Представление для отображения списка попыток рассылки"""
     model = MailingAttempt
     template_name = 'mailing/mailing_attempt/attempts_list.html'
     context_object_name = 'attempts'
 
-
     def get_queryset(self):
+        """Возвращает все попытки при наличии разрешения, иначе только попытки рассылок пользователя."""
         qs = MailingAttempt.objects.select_related('mailing')
         if self.request.user.has_perm('mailing.can_view_all_mailings'):
             return qs

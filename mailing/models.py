@@ -5,6 +5,7 @@ from users.models import CustomUser
 
 
 class Recipient(models.Model):
+    """Модель получателя"""
     email = models.CharField(unique=True, verbose_name='email')
     first_name = models.CharField(max_length=100, verbose_name='Имя')
     last_name = models.CharField(max_length=100, verbose_name='фамилия')
@@ -24,6 +25,7 @@ class Recipient(models.Model):
 
 
 class Message(models.Model):
+    """Модель сообщения"""
     subject = models.CharField(max_length=200, verbose_name='тема')
     body = models.TextField(verbose_name='тело письма')
     owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='message', null=True, blank=True)
@@ -40,6 +42,7 @@ class Message(models.Model):
 
 
 class Dispatch(models.Model):
+    """Модель рассылки"""
     CREATED = 'created'
     STARTED = 'started'
     FINISHED = 'finished'
@@ -103,6 +106,7 @@ class Dispatch(models.Model):
 
 
 class MailingAttempt(models.Model):
+    """Модель попытки рассылки"""
     SUCCESSFUL = 'successful'
     NOT_SUCCESSFUL = 'not_successful'
     status_choices = [
