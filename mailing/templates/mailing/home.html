@@ -66,35 +66,4 @@
     {% endif %}
 </div>
 
-<div class="mt-5">
-<h2>Попытки отправки</h2>
-
-<table class="table">
-
-  <thead>
-    <tr>
-      <th scope="col">#</th>
-      <th scope="col">Наименование рассылки</th>
-      <th scope="col">Попытка рассылки</th>
-      <th scope="col">Время попытки</th>
-      <th scope="col">Ответ почтового сервера</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for attempt in attempts %}
-    <tr>
-      <th scope="row">{{ forloop.counter }}</th>
-      <td>{{ attempt.mailing.message }}</td>
-      <td>{{ attempt.get_status_display }}</td>
-      <td>{{ attempt.time_attempt|date:"d.m.Y H:i"  }}</td>
-      <td>{{ attempt.mail_service_report}}</td>
-    </tr>
-    {% empty %}
-    <tr>
-      <td colspan="4">Попыток пока нет</td>
-    </tr>
-    {% endfor %}
-  </tbody>
-</table>
-</div>
 {% endblock %}
