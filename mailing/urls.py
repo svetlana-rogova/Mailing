@@ -2,7 +2,7 @@ from django.urls import path
 from .views import (RecipientListView, RecipientCreateView, RecipientDeleteView, RecipientDetailView,
                     RecipientUpdateView, MessageCreateView, MessageDeleteView, MessageDetailView,
                     MessageUpdateView, MessageListView, DispatchCreateView, DispatchDetailView, DispatchUpdateView,
-                    DispatchListView, DispatchDeleteView, SendDispatchView, MailingAttemptListView)
+                    DispatchListView, DispatchDeleteView, SendDispatchView, MailingAttemptListView, DispatchDisableView)
 
 app_name = 'mailing'
 
@@ -23,6 +23,6 @@ urlpatterns = [
     path('dispatch/create/', DispatchCreateView.as_view(), name='dispatch_create'),
     path('dispatch/delete/<int:pk>/', DispatchDeleteView.as_view(), name='dispatch_confirm_delete'),
     path('dispatch/send/<int:pk>/', SendDispatchView.as_view(), name='send_dispatch'),
-    path('attempts_list/', MailingAttemptListView.as_view(), name='attempts_list')
-
+    path('attempts_list/', MailingAttemptListView.as_view(), name='attempts_list'),
+    path('disable_dispatch/<int:pk>/', DispatchDisableView.as_view(), name='disable_dispatch'),
 ]

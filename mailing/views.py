@@ -1,7 +1,7 @@
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic import ListView, DetailView, TemplateView
 from django.views import View
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.http import HttpResponseForbidden
 
 from services import send_dispatch
@@ -86,7 +86,7 @@ class RecipientListView(LoginRequiredMixin, ListView):
         qs = Recipient.objects.all()
         if self.request.user.has_perm('mailing.can_view_all_recipients'):
             return qs
-        return qs.filter(dispatch__owner=self.request.user)
+        return qs.filter(owner=self.request.user)
 
 
 class RecipientUpdateView(LoginRequiredMixin, UpdateView):
@@ -143,7 +143,7 @@ class MessageListView(LoginRequiredMixin, ListView):
         qs = Message.objects.all()
         if self.request.user.has_perm('mailing.can_view_all_messages'):
             return qs
-        return qs.filter(dispatch__owner=self.request.user)
+        return qs.filter(owner=self.request.user)
 
 
 class MessageUpdateView(LoginRequiredMixin, UpdateView):
@@ -171,7 +171,12 @@ class MessageDeleteView(LoginRequiredMixin, DeleteView):
 class DispatchCreateView(LoginRequiredMixin, CreateView):
     """Представление для добавления рассылки"""
     model = Dispatch
-    fields = '__all__'
+    fields = [
+        'first_sending',
+        'last_sending',
+        'message',
+        'recipients'
+    ]
     template_name = 'mailing/dispatch/dispatch_create.html'
     success_url = reverse_lazy('mailing:dispatch_list')
 
@@ -195,25 +200,39 @@ class DispatchListView(LoginRequiredMixin, ListView):
         return qs.filter(owner=self.request.user)
 
 
-class DispatchUpdateView(LoginRequiredMixin, UpdateView):
+class DispatchUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     """Представление для изменения рассылок"""
     model = Dispatch
-    fields = '__all__'
+    fields = [
+        'first_sending',
+        'last_sending',
+        'message',
+        'recipients'
+    ]
     template_name = 'mailing/dispatch/dispatch_create.html'
     success_url = reverse_lazy('mailing:dispatch_list')
 
-    def post(self, request, pk):
-        """Отключает рассылку при наличии соответствующего разрешения."""
-        dispatch = get_object_or_404(Dispatch, pk=pk)
-        if not request.user.has_perm('mailing.can_disable_mailings'):
-            return HttpResponseForbidden("Нет права отключать рассылки")
-        dispatch.status = 'disabled'
-        dispatch.save()
-        return redirect('mailing:dispatch_detail', pk=dispatch.pk)
+    def get_form(self, form_class=None):
+        form = super().get_form(form_class)
+        if self.request.user.has_perm('mailing.can_disable_mailings'):
+            form.fields['status'] = Dispatch._meta.get_field('status').formfield()
+        return form
 
     def test_func(self):
         """Изменять рассылку может только тот, кто добавил ее"""
-        return self.get_object().owner == self.request.user
+        dispatch = self.get_object()
+        return (dispatch.owner == self.request.user or self.request.user.has_perm('mailing.can_disable_mailings'))
+
+
+class DispatchDisableView(LoginRequiredMixin, View):
+    """Отключает рассылку при наличии соответствующего разрешения."""
+    def post(self, request, pk):
+        dispatch = get_object_or_404(Dispatch, pk=pk)
+        if not request.user.has_perm('mailing.can_disable_mailings'):
+            return HttpResponseForbidden("Нет права отключать рассылки")
+        dispatch.status = Dispatch.FINISHED
+        dispatch.save()
+        return redirect('mailing:dispatch_detail', pk=dispatch.pk)
 
 
 class DispatchDetailView(LoginRequiredMixin, DetailView):

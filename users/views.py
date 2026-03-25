@@ -13,7 +13,7 @@ class RegisterView(CreateView):
     """Представление для регистрации пользователя."""
     template_name = 'users/register.html'
     form_class = CustomUserCreationForm
-    success_url = reverse_lazy('mailing:home')
+    success_url = reverse_lazy('users:profile')
 
     def form_valid(self, form):
         """Сохранение пользователя и отправка приветственного письма."""

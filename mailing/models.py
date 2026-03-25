@@ -52,8 +52,8 @@ class Dispatch(models.Model):
         (STARTED, 'запущена'),
         (FINISHED, 'завершена')
         ]
-    first_sending = models.DateTimeField(verbose_name='дата и время первой отправки', blank=False, null=False)
-    last_sending = models.DateTimeField(verbose_name='дата и время окончания отправки', blank=False, null=False)
+    first_sending = models.DateTimeField(verbose_name='дата и время первой отправки', default=timezone.now)
+    last_sending = models.DateTimeField(verbose_name='дата и время окончания отправки')
     status = models.CharField(
         max_length=10,
         choices=status_choices,
@@ -65,7 +65,7 @@ class Dispatch(models.Model):
     owner = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='dispatch', null=True, blank=True)
 
     def clean(self):
-        # Проверяем, что дата окончания больше даты начала
+        """Проверяем, что дата окончания больше даты начала"""
         if self.last_sending <= self.first_sending:
             raise ValidationError({
                 'last_sending': 'Дата окончания рассылки должна быть позже даты начала.'
