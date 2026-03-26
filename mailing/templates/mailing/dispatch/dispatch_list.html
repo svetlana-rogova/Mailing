@@ -1,0 +1,21 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %} Рассылки {% endblock %}
+
+{% block content %}
+
+
+<h1>Список рассылок</h1>
+<ul class="list-group">
+  {% for dispatch in dispatches %}
+  <li class="list-group-item">
+    <a href="{% url 'mailing:dispatch_detail' dispatch.pk %}">Сообщение: {{ dispatch.message }}. Статус: {{ dispatch.get_status_display }} Время отправки: {{ dispatch.first_sending|date:"d.m.Y H:i" }}</a>
+    <a href="{% url 'mailing:dispatch_update' dispatch.pk %}" class="btn btn-secondary"> Редактировать </a>
+    <a href="{% url 'mailing:dispatch_confirm_delete' dispatch.pk %}" class="btn btn-danger"> Удалить </a>
+  </li>
+  {% endfor %}
+</ul>
+<a href="{% url 'mailing:dispatch_create' %}" class="btn btn-primary"> Добавить рассылку </a>
+<p></p>
+
+{% endblock %}

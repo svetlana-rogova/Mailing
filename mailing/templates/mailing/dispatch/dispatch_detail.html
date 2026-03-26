@@ -1,0 +1,30 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %} Информация {% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <h1>Информация о рассылке</h1>
+  <h2>Сообщение:</h2>
+  <p>{{ dispatch.message }}</p>
+  <p>Статус:{{ dispatch.status }}</p>
+  <p>Начало отправки: {{ dispatch.first_sending }}</p>
+  <p>Окончание отправки:{{ dispatch.last_sending }}</p>
+  <h3>Получатели:</h3>
+  <ul>
+  {% for recipient in dispatch.recipients.all %}
+      <li>{{ recipient.email }}</li>
+  {% empty %}
+      <li>Получателей нет</li>
+  {% endfor %}
+  </ul>
+  <form method="post" action="{% url 'mailing:send_dispatch' dispatch.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-success">Запустить рассылку</button>
+  </form>
+  <a href="{% url 'mailing:dispatch_confirm_delete' dispatch.pk %}" class="btn btn-danger">Удалить</a>
+  <a href="{% url 'mailing:dispatch_list' %}" class="btn btn-secondary"> Вернуться к списку </a>
+</div>
+{% endblock %}
+
+

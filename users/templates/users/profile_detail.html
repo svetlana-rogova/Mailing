@@ -1,0 +1,18 @@
+{% extends 'mailing/base.html' %}
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+  <h1>Личный кабинет</h1>
+  <p>Ник: {{user_profile.username}}</p>
+  <p>Имя: {{user_profile.first_name}}</p>
+  <p>Фамилия: {{user_profile.last_name}}</p>
+  <p>Отчество: {{user_profile.middle_name}}</p>
+  <p>Почта: {{user_profile.email}}</p>
+  <p>Фото: {{user_profile.avatar}}</p>
+  <p>Телефон: {{user_profile.phone_number}}</p>
+  <p>Страна: {{user_profile.country}}</p>
+  <a href="{% url 'users:profile' %}" class="btn btn-secondary"> Редактировать </a>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends 'mailing/base.html' %}
+
+{% block title %} Получатели рассылки {% endblock %}
+
+{% block content %}
+
+<h1>Список получателей</h1>
+<ul class="list-group">
+  {% for recipient in recipients %}
+  <li class="list-group-item">
+    <a href="{% url 'mailing:recipient_detail' recipient.pk %}"> {{recipient.last_name}} {{recipient.first_name}} {{recipient.middle_name}} </a>
+    <a href="{% url 'mailing:recipient_update' recipient.pk %}" class="btn btn-secondary"> Редактировать </a>
+    <a href="{% url 'mailing:recipient_confirm_delete' recipient.pk %}" class="btn btn-danger"> Удалить </a>
+  </li>
+  {% endfor %}
+</ul>
+<a href="{% url 'mailing:recipient_create' %}" class="btn btn-primary"> Добавить получателя </a>
+
+
+{% endblock %}

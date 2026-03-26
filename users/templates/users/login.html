@@ -1,0 +1,14 @@
+{% extends 'mailing/base.html' %}
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+  <h2>Вход</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class = 'btn btn-primary'> Вход </button>
+    <p ><a href="{% url 'users:password_reset' %}">Забыли пароль?</a></p>
+  </form>
+
+
+{% endblock %}

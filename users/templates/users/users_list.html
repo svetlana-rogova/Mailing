@@ -1,0 +1,45 @@
+{% extends 'mailing/base.html' %}
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+
+<h2>Пользователи</h2>
+
+<table>
+<tr>
+    <th>Email</th>
+    <th>Статус</th>
+    <th>Действие</th>
+</tr>
+
+{% for user in users %}
+<tr>
+    <td>{{ user.email }}</td>
+
+    <td>
+        {% if user.is_active %}
+            Активен
+        {% else %}
+            Заблокирован
+        {% endif %}
+    </td>
+
+    <td>
+        {% if perms.users.change_customuser %}
+        <form method="post" action="{% url 'users:toggle_user' user.id %}">
+            {% csrf_token %}
+            <button type="submit">
+                {% if user.is_active %}
+                    Заблокировать
+                {% else %}
+                    Разблокировать
+                {% endif %}
+            </button>
+        </form>
+        {% endif %}
+    </td>
+
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

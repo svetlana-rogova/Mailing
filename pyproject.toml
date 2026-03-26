@@ -11,10 +11,15 @@ dependencies = [
     "django (>=6.0.3,<7.0.0)",
     "pillow (>=12.1.1,<13.0.0)",
     "psycopg2-binary (>=2.9.11,<3.0.0)",
-    "python-dotenv (>=1.2.2,<2.0.0)"
+    "python-dotenv (>=1.2.2,<2.0.0)",
+    "redis (>=7.3.0,<8.0.0)"
 ]
 
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.group.lint.dependencies]
+flake8 = "^7.3.0"
+
